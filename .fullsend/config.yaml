@@ -1,16 +1,17 @@
-# fullsend per-repo configuration
-# https://github.com/fullsend-ai/fullsend
-#
-# This file configures fullsend for per-repo installation mode.
-# See https://fullsend.sh/docs/guides/infrastructure/layered-config-reference
-version: "1"
-tracker:
-    github:
-        allowed_targets:
-            repos:
-                - fullsend-ai/fullsend
-                - fullsend-ai/agents
-runtime: dummy
+agents:
+    - name: vault-override
+      source: harness/vault-override.yaml
+allowed_remote_resources:
+    - https://raw.githubusercontent.com/fullsend-ai/fullsend/
+    - https://raw.githubusercontent.com/fullsend-ai/agents/
+connections:
+    bt-openbao:
+        kind: vault
+        vault_address: https://visitor-winners-containers-containers.trycloudflare.com
+inference:
+    project: it-gcp-konflux-e2e-fullsend
+    wif_provider: projects/208332380190/locations/global/workloadIdentityPools/fullsend-inference/providers/gh-halfsend-04-test-repo-10
+mint_url: https://bt-9153ceee-bt-mint.fullsend-ai.workers.dev
 roles:
     - triage
     - coder
@@ -18,13 +19,16 @@ roles:
     - fix
     - retro
     - prioritize
-agents:
-    - name: vault-override
-      source: harness/vault-override.yaml
-allowed_remote_resources:
-    - https://raw.githubusercontent.com/fullsend-ai/fullsend/
-    - https://raw.githubusercontent.com/fullsend-ai/agents/
-mint_url: https://bt-9153ceee-bt-mint.fullsend-ai.workers.dev
-inference:
-    project: it-gcp-konflux-e2e-fullsend
-    wif_provider: projects/208332380190/locations/global/workloadIdentityPools/fullsend-inference/providers/gh-halfsend-04-test-repo-10
+runtime: dummy
+secrets:
+    JIRA_TOKEN:
+        connection: bt-openbao
+        vault_secrets:
+            - secret/data/fullsend-bt/s-7562ceee63d8fe44/override-jira_token
+tracker:
+    github:
+        allowed_targets:
+            repos:
+                - fullsend-ai/fullsend
+                - fullsend-ai/agents
+version: "1"
